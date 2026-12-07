@@ -300,7 +300,7 @@ const Locked: React.FC<{src: string; label: React.ReactNode; x: number; delay: n
   const {fps} = useVideoConfig();
   const s = pop(f, fps, delay);
   return (
-    <div style={{position: 'absolute', top: 300, left: x, width: 440, height: 700, borderRadius: 34, overflow: 'hidden',
+    <div style={{position: 'absolute', top: 290, left: x, width: 440, height: 640, borderRadius: 34, overflow: 'hidden',
       transform: `translateY(${(1 - s) * 200}px) rotate(${rot}deg)`, opacity: s, boxShadow: '0 20px 40px rgba(0,0,0,0.25)', background: '#fff'}}>
       <Img src={staticFile(src)} style={{width: '100%', objectFit: 'cover', objectPosition: 'top', filter: 'blur(9px)'}} />
       <AbsoluteFill style={{background: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center', flexDirection: 'column'}}>
@@ -312,38 +312,105 @@ const Locked: React.FC<{src: string; label: React.ReactNode; x: number; delay: n
   );
 };
 
-const S9: React.FC = () => {
+const Choose: React.FC = () => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const items = [['👂', '聞いてほしい'], ['🤝', '一緒に考えたい'], ['🛌', '休みたい']];
+  return (
+    <Scene no="POINT" title="支えの種類を選ぶ">
+      {items.map(([ic, t], i) => {
+        const s = pop(f, fps, 2 + i * 22);
+        return (
+          <div key={t} style={{display: 'flex', alignItems: 'center', gap: 30, background: '#fff', borderRadius: 34,
+            padding: '26px 40px', marginBottom: 26, boxShadow: '0 10px 24px rgba(0,0,0,0.1)', borderLeft: `14px solid ${C.green}`,
+            opacity: s, transform: `translateX(${(1 - s) * 80}px)`}}>
+            <div style={{fontSize: 90}}>{ic}</div>
+            <div style={{fontFamily: font, fontWeight: 900, fontSize: 62, color: C.deep}}>{t}</div>
+          </div>
+        );
+      })}
+    </Scene>
+  );
+};
+
+const LineOK: React.FC<{ng?: boolean}> = ({ng}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   return (
+    <Scene no="LINE例" title="本音を少しだけ">
+      <div style={{background: '#a9bfd6', borderRadius: 40, padding: '30px 34px', boxShadow: '0 12px 30px rgba(0,0,0,0.15)'}}>
+        <Bubble text="今日は笑いすぎた！😂" side="r" delay={ng ? -30 : 20} />
+        <Bubble text="でも帰ってきたら急に疲れちゃった。少しだけ聞いてもらえる？" side="r" delay={ng ? -30 : 50} />
+      </div>
+      {ng && (
+        <div style={{marginTop: 30, display: 'flex', gap: 20, alignItems: 'center', opacity: pop(f, fps, 6)}}>
+          <div style={{fontFamily: font, fontWeight: 900, fontSize: 46, color: '#fff', background: C.rose, borderRadius: 20,
+            padding: '8px 22px'}}>NG</div>
+          <div style={{fontFamily: font, fontWeight: 700, fontSize: 40, color: C.ink}}>「楽しかったから悩みなんてないよ」</div>
+        </div>
+      )}
+    </Scene>
+  );
+};
+
+const Timer: React.FC = () => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const prog = interpolate(f, [10, 100], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const r = 190, c = 2 * Math.PI * r;
+  return (
     <AbsoluteFill>
       <Bg />
-      <Locked src="img/roadmap.png" label={<>元気なふりを<br />やめる<br />5ステップ</>} x={60} delay={4} rot={-4} />
-      <Locked src="img/line.png" label="LINE例 10場面" x={560} delay={25} rot={4} />
-      <div style={{position: 'absolute', top: 1035, width: '100%', textAlign: 'center', transform: `scale(${pop(f, fps, 85)})`}}>
-        <Tag text="📝 note で詳しく公開中" color={C.green} />
+      <div style={{position: 'absolute', top: 300, width: '100%', display: 'flex', justifyContent: 'center', transform: `scale(${pop(f, fps)})`}}>
+        <svg width={460} height={460}>
+          <circle cx={230} cy={230} r={r} fill="#fff" stroke={C.mint} strokeWidth={30} />
+          <circle cx={230} cy={230} r={r} fill="none" stroke={C.green} strokeWidth={30} strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={c * (1 - prog)} transform="rotate(-90 230 230)" />
+        </svg>
+        <div style={{position: 'absolute', top: 150, fontFamily: font, fontWeight: 900, fontSize: 120, color: C.deep}}>10<span style={{fontSize: 60}}>分</span></div>
+      </div>
+      <div style={{position: 'absolute', top: 830, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900, fontSize: 64,
+        color: C.rose, transform: `scale(${pop(f, fps, 18)})`}}>「10分だけ聞いて」でOK</div>
+    </AbsoluteFill>
+  );
+};
+
+const Partner: React.FC = () => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  return (
+    <Scene no="相手側" title="励ます前に">
+      <div style={{background: '#a9bfd6', borderRadius: 40, padding: '30px 34px', boxShadow: '0 12px 30px rgba(0,0,0,0.15)'}}>
+        <Bubble text="ちょっと疲れちゃった…" side="r" delay={0} />
+        <Bubble text="お疲れさま。話す？それとも今日は休む？☕" side="l" delay={26} />
+      </div>
+      <div style={{marginTop: 34, textAlign: 'center', fontFamily: font, fontWeight: 900, fontSize: 56, color: C.green,
+        transform: `scale(${pop(f, fps, 60)})`}}>✓ 選んでもらうだけで安心</div>
+    </Scene>
+  );
+};
+
+const CTA: React.FC = () => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const bob = Math.sin(f / 4) * 12;
+  return (
+    <AbsoluteFill>
+      <Bg />
+      <Locked src="img/roadmap.png" label={<>5ステップ</>} x={60} delay={2} rot={-4} />
+      <Locked src="img/line.png" label={<>LINE例<br />10場面</>} x={560} delay={16} rot={4} />
+      <div style={{position: 'absolute', top: 990, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900, lineHeight: 1.3,
+        fontSize: 54, color: C.deep, transform: `scale(${pop(f, fps, 40)})`}}>
+        さらに詳しく知りたい人は<br /><span style={{color: C.rose}}>プロフのリンク</span>から
+        <span style={{display: 'inline-block', transform: `translateX(${bob}px)`}}>👉</span>
       </div>
     </AbsoluteFill>
   );
 };
 
-const S10: React.FC = () => {
-  const f = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const bob = Math.sin(f / 4) * 14;
-  return (
-    <AbsoluteFill>
-      <Bg />
-      <Chara size={520} top={420} />
-      <div style={{position: 'absolute', top: 1000, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900,
-        fontSize: 66, color: C.deep, transform: `scale(${pop(f, fps, 0)})`}}>
-        続きは<span style={{color: C.rose}}>プロフのリンク</span>から<span style={{display: 'inline-block', transform: `translateX(${bob}px)`}}>👉</span>
-      </div>
-    </AbsoluteFill>
-  );
-};
+const LineNG: React.FC = () => <LineOK ng />;
 
-const scenes = [Title, S0, S1, Compare, S4, S5, S6, S7, S8, S9, S10];
+const scenes = [Title, S0, S1, Compare, S4, S5, S6, S7, S8, Choose, LineOK, LineNG, Timer, Partner, CTA];
 
 export const Main: React.FC = () => {
   const frame = useCurrentFrame();

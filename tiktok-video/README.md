@@ -1,6 +1,6 @@
 # TikTok動画：ENFP×隠れベイビー（Remotion）
 
-- 1080×1920 / 30fps / 約42秒
+- 1080×1920 / 30fps / 約61秒
 - ナレーション：VOICEVOX 春日部つむぎ（`public/voice/*.wav`）
 - BGM：自作の合成BGM（`public/bgm.wav`）
 - 素材：`02_ENFP_LCRE` の図版・イラスト
