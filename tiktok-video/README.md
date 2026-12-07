@@ -13,8 +13,8 @@ npm run render   # out/video.mp4 を書き出し
 
 クレジット表記（概要欄など）：「VOICEVOX:春日部つむぎ」
 
-## 2本目：ENFP×ボス猫の恋愛あるある（約38秒）
+## 2本目：ENFP×ボス猫を落とすには（約38秒）
 
 ```bash
-npx remotion render src/index.ts Aruaru out/aruaru.mp4
+npx remotion render src/index.ts Otosu out/otosu.mp4
 ```
