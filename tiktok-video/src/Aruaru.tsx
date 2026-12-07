@@ -5,7 +5,7 @@ import React from 'react';
 import {
   AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig,
 } from 'remotion';
-import lines from './lines2.json';
+import lines from './lines3.json';
 
 const FPS = 30;
 const LEAD = 3, GAP = 5, TAIL = 30;
@@ -15,19 +15,23 @@ for (const l of lines) { starts.push(cur); cur += Math.ceil(l.sec * FPS) + GAP; 
 export const aruaruFrames = cur + TAIL;
 const len = (i: number) => (i + 1 < starts.length ? starts[i + 1] : aruaruFrames) - starts[i];
 
+const CHARA = 'img/chara/01.jpg';
+type It = {head: string; emoji: string; tip: string; zoom: number; pos: string; bubbles?: [string, 'l' | 'r'][]};
+const ITEMS: It[] = [
+  {head: '「今度絶対行こう！」で\n深夜までLINE', emoji: '🌙', tip: '盛り上がり＝約束、ではない', zoom: 1.0, pos: '50% 0%',
+    bubbles: [['今度絶対行こう！！', 'r'], ['行こ行こ🔥', 'l']]},
+  {head: '翌日には\nもうお店を調べてる', emoji: '🔍', tip: '予約はまだしなくて大丈夫', zoom: 1.25, pos: '60% 20%'},
+  {head: 'なのに\n日程の話が出てこない', emoji: '📅', tip: '「どれなら行けそう？」と聞いてみて', zoom: 1.1, pos: '40% 10%'},
+  {head: '「楽しかったの私だけ？」\nとLINEを読み返す', emoji: '📱', tip: '読み返すより、次の一手を一つ', zoom: 1.35, pos: '55% 25%'},
+  {head: '案を3つ出したら\n全部「いいね！」', emoji: '👍', tip: '一つ選んで日時まで決めたい', zoom: 1.0, pos: '50% 0%',
+    bubbles: [['水族館？カフェ？映画？', 'r'], ['全部いいね！', 'l']]},
+  {head: 'グループでは毎週会うのに\n二人きりはゼロ', emoji: '👥', tip: '友達の予定と二人の希望は分ける', zoom: 1.2, pos: '45% 15%'},
+  {head: '雑談の「いつか行こう」で\n相手が土曜を空けてた', emoji: '😳', tip: '「まだ候補だよ」と一言そえる', zoom: 1.3, pos: '50% 20%'},
+];
+
 const C = {bg: '#f6f1e7', green: '#3f6f55', deep: '#24402f', pink: '#e98a8a', rose: '#c65d5d', ink: '#2c2a26', sub: '#7a7266', mint: '#dfeee3'};
 const font = '"Zen Maru Gothic", sans-serif';
 const pop = (f: number, fps: number, d = 0) => spring({frame: f - d, fps, config: {damping: 13, stiffness: 180, mass: 0.7}});
-
-const ITEMS = [
-  {head: '休日は毎回\nイベントで埋めがち', emoji: '🎡', chara: '03', type: '主役体質', tsukkomi: '何もしない日も、実は大事'},
-  {head: 'みんなの前で\n好きな人だけ茶化す', emoji: '😜', chara: '04', type: 'ツンデレヤンキー', tsukkomi: 'その照れ隠し、伝わってないかも'},
-  {head: '相手の趣味に全ハマり\n自分の休日が消える', emoji: '🎧', chara: '07', type: 'パーフェクトカメレオン', tsukkomi: '自分の「好き」にも誘ってみて'},
-  {head: '仕事中も\n返信チェックしがち', emoji: '📱', chara: '11', type: '恋愛モンスター', tsukkomi: '通知オフの時間、作ろ'},
-  {head: '冗談の「付き合う？」が\n本気にされる', emoji: '😳', chara: '15', type: 'デビル天使', tsukkomi: '本気の時は、はっきり言おう'},
-  {head: '付き合う前から\n住む街の話で盛り上がる', emoji: '🏡', chara: '16', type: '最後の恋人', tsukkomi: '楽しい想像と約束は別もの'},
-  {head: '元気に帰ったあと\n家で一人ぐったり', emoji: '🫠', chara: '02', type: '隠れベイビー', tsukkomi: '「疲れた」って言っていいよ'},
-];
 
 const Bg: React.FC = () => (
   <AbsoluteFill style={{background: `linear-gradient(180deg, ${C.bg} 0%, #eaf2ea 100%)`}} />
@@ -70,25 +74,20 @@ const Title: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const s = spring({frame: f + 8, fps, config: {damping: 12, stiffness: 200}});
-  const faces = ['03', '11', '15', '16', '04', '07'];
   return (
     <AbsoluteFill>
       <Bg />
       <div style={{position: 'absolute', top: 260, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900, color: C.deep,
         transform: `scale(${s})`}}>
-        <div style={{fontSize: 150, lineHeight: 1.05}}>ENFP</div>
+        <div style={{fontSize: 130, lineHeight: 1.1}}>ENFP<span style={{color: C.pink}}>×</span>ボス猫</div>
         <div style={{fontSize: 104, lineHeight: 1.25}}>の恋愛あるある</div>
         <div style={{display: 'inline-block', marginTop: 18, fontSize: 78, color: '#fff', background: C.rose, padding: '6px 38px',
           borderRadius: 24}}>いくつ当てはまる？</div>
       </div>
-      <div style={{position: 'absolute', top: 760, left: 0, right: 0, display: 'flex', justifyContent: 'center', flexWrap: 'wrap',
-        gap: 18, padding: '0 120px'}}>
-        {faces.map((c, i) => (
-          <div key={c} style={{width: 190, height: 190, borderRadius: 999, overflow: 'hidden', border: '6px solid #fff',
-            boxShadow: '0 8px 18px rgba(0,0,0,0.18)', transform: `scale(${pop(f, fps, 4 + i * 3)})`}}>
-            <Img src={staticFile(`img/chara/${c}.jpg`)} style={{width: '100%', height: '130%', objectFit: 'cover', objectPosition: 'top'}} />
-          </div>
-        ))}
+      <div style={{position: 'absolute', top: 760, width: '100%', display: 'flex', justifyContent: 'center', transform: `scale(${pop(f, fps, 6)})`}}>
+        <div style={{width: 380, height: 380, borderRadius: 999, overflow: 'hidden', border: '8px solid #fff', boxShadow: '0 10px 26px rgba(0,0,0,0.2)'}}>
+          <Img src={staticFile(CHARA)} style={{width: '100%', height: '125%', objectFit: 'cover', objectPosition: 'top'}} />
+        </div>
       </div>
     </AbsoluteFill>
   );
@@ -117,15 +116,25 @@ const Item: React.FC<{i: number; dur: number}> = ({i, dur}) => {
       </div>
       <div style={{position: 'absolute', top: 500, left: 170, width: 740, height: 700, borderRadius: 50, overflow: 'hidden',
         boxShadow: '0 20px 44px rgba(0,0,0,0.22)', transform: `scale(${0.9 + 0.1 * pop(f, fps, 2)})`}}>
-        <Img src={staticFile(`img/chara/${it.chara}.jpg`)} style={{width: '100%', height: '100%', objectFit: 'cover',
-          objectPosition: 'top', transform: `scale(${z})`}} />
-        <div style={{position: 'absolute', left: 24, bottom: 100, whiteSpace: 'nowrap', background: 'rgba(255,255,255,0.92)', borderRadius: 999,
-          padding: '8px 22px', fontFamily: font, fontWeight: 700, fontSize: 28, color: C.green}}>
-          相手が{it.type}だと起きやすい
-        </div>
+        <Img src={staticFile(CHARA)} style={{width: '100%', height: '100%', objectFit: 'cover',
+          objectPosition: it.pos, transform: `scale(${z * it.zoom})`, transformOrigin: it.pos}} />
+        {it.bubbles && (
+          <div style={{position: 'absolute', left: 30, right: 30, top: 80}}>
+            {it.bubbles.map(([t, side], k) => {
+              const b = pop(f, fps, 10 + k * 14);
+              return (
+                <div key={k} style={{display: 'flex', justifyContent: side === 'r' ? 'flex-end' : 'flex-start', margin: '14px 0',
+                  transform: `scale(${b})`, transformOrigin: side === 'r' ? 'right' : 'left'}}>
+                  <div style={{background: side === 'r' ? '#8de08a' : '#fff', borderRadius: 30, padding: '16px 26px', fontFamily: font,
+                    fontWeight: 700, fontSize: 42, color: C.ink, boxShadow: '0 6px 14px rgba(0,0,0,0.2)'}}>{t}</div>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, padding: '22px 30px', background: 'rgba(36,64,47,0.85)',
-          fontFamily: font, fontWeight: 700, fontSize: 38, color: '#fff', textAlign: 'center',
-          transform: `translateY(${(1 - st) * 120}px)`}}>💡 {it.tsukkomi}</div>
+          fontFamily: font, fontWeight: 700, fontSize: 34, color: '#fff', textAlign: 'center', whiteSpace: 'nowrap',
+          transform: `translateY(${(1 - st) * 120}px)`}}>💡 {it.tip}</div>
       </div>
       <div style={{position: 'absolute', top: 440, left: 90, fontSize: 150,
         transform: `scale(${pop(f, fps, 6)}) rotate(${Math.sin(f / 6) * 8 - 10}deg)`}}>{it.emoji}</div>
@@ -164,21 +173,17 @@ const CTA: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const bob = Math.sin(f / 4) * 12;
-  const faces = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16'];
   return (
     <AbsoluteFill>
       <Bg />
-      <div style={{position: 'absolute', top: 260, left: 200, right: 200, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16}}>
-        {faces.map((c, k) => (
-          <div key={c} style={{aspectRatio: '1', borderRadius: 26, overflow: 'hidden', boxShadow: '0 6px 14px rgba(0,0,0,0.15)',
-            transform: `scale(${pop(f, fps, k * 1.5)})`}}>
-            <Img src={staticFile(`img/chara/${c}.jpg`)} style={{width: '100%', height: '130%', objectFit: 'cover', objectPosition: 'top'}} />
-          </div>
-        ))}
+      <div style={{position: 'absolute', top: 280, width: '100%', display: 'flex', justifyContent: 'center', transform: `scale(${pop(f, fps)})`}}>
+        <div style={{width: 560, height: 620, borderRadius: 50, overflow: 'hidden', boxShadow: '0 20px 44px rgba(0,0,0,0.22)'}}>
+          <Img src={staticFile(CHARA)} style={{width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top'}} />
+        </div>
       </div>
       <div style={{position: 'absolute', top: 1000, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900,
         fontSize: 56, lineHeight: 1.35, color: C.deep, transform: `scale(${pop(f, fps, 20)})`}}>
-        相手のタイプ別・恋愛攻略は<br /><span style={{color: C.rose}}>プロフのリンク</span>から
+        盛り上がりを約束に変えるコツは<br /><span style={{color: C.rose}}>プロフのリンク</span>から
         <span style={{display: 'inline-block', transform: `translateX(${bob}px)`}}>👉</span>
       </div>
     </AbsoluteFill>
