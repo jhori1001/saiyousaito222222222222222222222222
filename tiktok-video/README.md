@@ -1,0 +1,14 @@
+# TikTok動画：ENFP×隠れベイビー（Remotion）
+
+- 1080×1920 / 30fps / 約55秒
+- ナレーション：VOICEVOX 春日部つむぎ（`public/voice/*.wav`）
+- BGM：自作の合成BGM（`public/bgm.wav`）
+- 素材：`02_ENFP_LCRE` の図版・イラスト
+
+```bash
+npm install
+npm run studio   # プレビュー
+npm run render   # out/video.mp4 を書き出し
+```
+
+クレジット表記（概要欄など）：「VOICEVOX:春日部つむぎ」
