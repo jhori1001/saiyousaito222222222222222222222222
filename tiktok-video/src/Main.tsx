@@ -9,9 +9,9 @@ import {
 import lines from './lines.json';
 
 export const FPS = 30;
-const LEAD = 12; // frames before first line
-const GAP = 9; // frames between lines
-const TAIL = 45;
+const LEAD = 3; // frames before first line
+const GAP = 5; // frames between lines
+const TAIL = 30;
 
 const starts: number[] = [];
 let cur = LEAD;
@@ -117,14 +117,14 @@ const Tag: React.FC<{text: string; color?: string; delay?: number}> = ({text, co
 
 const S0: React.FC = () => { // 夜、疲れ
   const f = useCurrentFrame();
-  const night = interpolate(f, [0, 60], [0, 0.55], {extrapolateRight: 'clamp'});
+  const night = interpolate(f, [0, 30], [0, 0.55], {extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill>
       <Bg night={night} />
       <Chara dim={night * 0.35} />
       <div style={{position: 'absolute', top: 1000, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900,
         fontSize: 64, color: '#fff', textShadow: '0 4px 14px rgba(0,0,0,0.5)',
-        opacity: interpolate(f, [20, 35], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>
+        opacity: interpolate(f, [10, 20], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>
         …どっと疲れた
       </div>
     </AbsoluteFill>
@@ -138,31 +138,32 @@ const S1: React.FC = () => (
       padding: '50px 40px', height: 760, boxShadow: '0 20px 50px rgba(0,0,0,0.3)'}}>
       <div style={{fontFamily: font, fontWeight: 700, fontSize: 34, color: '#334', textAlign: 'center', marginBottom: 30}}>好きな人 💭</div>
       <Bubble text="今日も楽しかった！😆" side="r" delay={6} />
-      <Bubble text="（ほんとは少し話を聞いてほしい…）" side="r" delay={75} color="rgba(255,255,255,0.55)" />
-      <Bubble text="（でも面倒って思われたくない）" side="r" delay={115} color="rgba(255,255,255,0.55)" />
+      <Bubble text="（ほんとは少し話を聞いてほしい…）" side="r" delay={50} color="rgba(255,255,255,0.55)" />
+      <Bubble text="（でも面倒って思われたくない）" side="r" delay={85} color="rgba(255,255,255,0.55)" />
     </div>
   </AbsoluteFill>
 );
 
-const S2: React.FC = () => {
+const Title: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const s = pop(f, fps, 4);
+  const s = spring({frame: f + 8, fps, config: {damping: 12, stiffness: 200}});
+  const s2 = pop(f, fps, 14);
   return (
     <AbsoluteFill>
       <Bg />
-      <div style={{position: 'absolute', top: 330, width: '100%', textAlign: 'center'}}>
-        <Tag text="あるある" color={C.pink} />
+      <div style={{position: 'absolute', top: 270, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900,
+        color: C.deep, transform: `scale(${s})`}}>
+        <div style={{fontSize: 130, lineHeight: 1.1}}>ENFP<span style={{color: C.pink}}>×</span></div>
+        <div style={{fontSize: 130, lineHeight: 1.15}}>隠れベイビー</div>
+        <div style={{display: 'inline-block', marginTop: 26, fontSize: 92, color: '#fff', background: C.rose,
+          padding: '6px 40px', borderRadius: 24}}>の恋愛特徴</div>
       </div>
-      <div style={{position: 'absolute', top: 470, width: '100%', textAlign: 'center', fontFamily: font, fontWeight: 900,
-        color: C.deep, fontSize: 118, lineHeight: 1.15, transform: `scale(${s})`}}>
-        ENFP<br /><span style={{color: C.pink, fontSize: 90}}>×</span><br />隠れベイビー
-      </div>
-      <div style={{position: 'absolute', top: 960, width: '100%', display: 'flex', justifyContent: 'center',
-        opacity: interpolate(f, [20, 35], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}}>
-        <div style={{width: 160, height: 160, borderRadius: 999, overflow: 'hidden', border: `6px solid #fff`,
-          boxShadow: '0 8px 20px rgba(0,0,0,0.2)'}}>
-          <Img src={staticFile('img/chara.png')} style={{width: '100%', height: '120%', objectFit: 'cover', objectPosition: 'top'}} />
+      <div style={{position: 'absolute', top: 760, width: '100%', display: 'flex', justifyContent: 'center',
+        transform: `scale(${s2})`}}>
+        <div style={{width: 340, height: 340, borderRadius: 999, overflow: 'hidden', border: '8px solid #fff',
+          boxShadow: '0 10px 26px rgba(0,0,0,0.2)'}}>
+          <Img src={staticFile('img/chara.png')} style={{width: '100%', height: '125%', objectFit: 'cover', objectPosition: 'top'}} />
         </div>
       </div>
     </AbsoluteFill>
@@ -213,11 +214,11 @@ const S4: React.FC = () => {
       <div style={{background: '#fff', borderRadius: 40, padding: 40, boxShadow: '0 12px 30px rgba(0,0,0,0.12)'}}>
         <div style={{fontFamily: font, fontWeight: 700, fontSize: 40, color: C.sub, marginBottom: 20}}>📅 デートの日（ほんとは疲れてる）</div>
         {items.map((t, i) => {
-          const s = pop(f, fps, 6 + i * 12);
+          const s = pop(f, fps, 4 + i * 9);
           return <div key={t} style={{fontFamily: font, fontWeight: 700, fontSize: 50, color: C.ink, padding: '14px 0',
             borderBottom: '2px dashed #ddd', opacity: s, transform: `translateX(${(1 - s) * 60}px)`}}>{t}</div>;
         })}
-        <div style={{fontFamily: font, fontWeight: 900, fontSize: 46, color: C.rose, marginTop: 24, opacity: pop(f, fps, 60)}}>
+        <div style={{fontFamily: font, fontWeight: 900, fontSize: 46, color: C.rose, marginTop: 24, opacity: pop(f, fps, 45)}}>
           → 体力ゲージ 残り10%…🔋
         </div>
       </div>
@@ -229,9 +230,9 @@ const S5: React.FC = () => (
   <Scene no="あるある②" title="すれ違い">
     <div style={{background: '#a9bfd6', borderRadius: 40, padding: '30px 34px', boxShadow: '0 12px 30px rgba(0,0,0,0.15)'}}>
       <Bubble text="ちょっと疲れちゃった…" side="r" delay={4} />
-      <Bubble text="じゃあカラオケ行こ！🎤" side="l" delay={40} />
-      <Bubble text="週末は海もどう？🏖" side="l" delay={65} />
-      <Bubble text="新しいカフェもあるよ！" side="l" delay={88} />
+      <Bubble text="じゃあカラオケ行こ！🎤" side="l" delay={28} />
+      <Bubble text="週末は海もどう？🏖" side="l" delay={45} />
+      <Bubble text="新しいカフェもあるよ！" side="l" delay={62} />
     </div>
   </Scene>
 );
@@ -270,7 +271,7 @@ const S7: React.FC = () => {
 const S8: React.FC = () => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const strike = interpolate(f, [28, 42], [0, 100], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const strike = interpolate(f, [14, 26], [0, 100], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const chips = ['聞いてほしい', '一緒に考えたい', '休みたい'];
   return (
     <AbsoluteFill>
@@ -280,13 +281,13 @@ const S8: React.FC = () => {
           会う？ 会わない？
           <div style={{position: 'absolute', left: 0, top: '50%', height: 10, width: `${strike}%`, background: C.rose, borderRadius: 5}} />
         </div>
-        <div style={{fontSize: 60, color: C.green, marginTop: 40, opacity: pop(f, fps, 45)}}>じゃなくて</div>
+        <div style={{fontSize: 60, color: C.green, marginTop: 40, opacity: pop(f, fps, 28)}}>じゃなくて</div>
         <div style={{display: 'inline-block', marginTop: 24, fontSize: 104, color: '#fff', background: C.rose,
-          padding: '12px 44px', borderRadius: 30, transform: `scale(${pop(f, fps, 58)})`}}>支えの種類</div>
+          padding: '12px 44px', borderRadius: 30, transform: `scale(${pop(f, fps, 38)})`}}>支えの種類</div>
         <div style={{display: 'flex', justifyContent: 'center', gap: 18, marginTop: 50}}>
           {chips.map((c, i) => (
             <div key={c} style={{fontSize: 40, background: '#fff', color: C.deep, padding: '18px 26px', borderRadius: 999,
-              border: `4px solid ${C.green}`, transform: `scale(${pop(f, fps, 80 + i * 8)})`}}>{c}</div>
+              border: `4px solid ${C.green}`, transform: `scale(${pop(f, fps, 55 + i * 6)})`}}>{c}</div>
           ))}
         </div>
       </div>
@@ -318,8 +319,8 @@ const S9: React.FC = () => {
     <AbsoluteFill>
       <Bg />
       <Locked src="img/roadmap.png" label={<>元気なふりを<br />やめる<br />5ステップ</>} x={60} delay={4} rot={-4} />
-      <Locked src="img/line.png" label="LINE例 10場面" x={560} delay={40} rot={4} />
-      <div style={{position: 'absolute', top: 1035, width: '100%', textAlign: 'center', transform: `scale(${pop(f, fps, 120)})`}}>
+      <Locked src="img/line.png" label="LINE例 10場面" x={560} delay={25} rot={4} />
+      <div style={{position: 'absolute', top: 1035, width: '100%', textAlign: 'center', transform: `scale(${pop(f, fps, 85)})`}}>
         <Tag text="📝 note で詳しく公開中" color={C.green} />
       </div>
     </AbsoluteFill>
@@ -342,7 +343,7 @@ const S10: React.FC = () => {
   );
 };
 
-const scenes = [S0, S1, S2, Compare, S4, S5, S6, S7, S8, S9, S10];
+const scenes = [Title, S0, S1, Compare, S4, S5, S6, S7, S8, S9, S10];
 
 export const Main: React.FC = () => {
   const frame = useCurrentFrame();
